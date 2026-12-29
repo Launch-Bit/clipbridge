@@ -128,15 +128,16 @@ Building needs Xcode, and the Android SDK (platform 36, build tools 36.0.0) with
 ./package.sh    # installers in dist/
 ```
 
-### Release a new version
+## Contributing
 
-Clone [homebrew-tap](https://github.com/Launch-Bit/homebrew-tap) next to this repo, commit your changes, then run:
+Pull requests are welcome. Changes reach `main` only through a reviewed pull request.
 
-```sh
-./release.sh 0.2.0
-```
+1. Fork this repo and create a branch.
+2. Make your change and run `./build.sh`.
+3. Test copy and paste in both directions on a real phone.
+4. Open a pull request. Say which Mac, phone and Android version you tested.
 
-It builds, pushes, updates the Homebrew cask and prints a link to publish the release notes.
+Leave `dist/` and version numbers unchanged. The maintainer updates them when releasing.
 
 ## License
 
