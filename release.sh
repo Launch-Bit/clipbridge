@@ -23,6 +23,9 @@ for repo in . "$TAP"; do
     git -C "$repo" merge-base --is-ancestor origin/main HEAD || die "$repo is behind GitHub; run git pull"
 done
 
+PREV="$(sed -n 's|.*/raw/\([0-9a-f]\{40\}\)/.*|\1|p' "$CASK")"
+CHANGES="$(git log --format='- %s' "$PREV..HEAD" 2>/dev/null || true)"
+
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" mac/Info.plist
 ./package.sh
 git add mac/Info.plist dist/ClipBridge.zip dist/online-install.sh
@@ -48,3 +51,25 @@ ruby -c "$CASK" >/dev/null
 git -C "$TAP" commit -qam "ClipBridge $VERSION"
 git -C "$TAP" push -q origin main
 echo "Released $VERSION. Users upgrade with: brew upgrade --cask clipbridge"
+
+# GitHub Releases cannot be created over SSH, so print a filled-in page to publish.
+LINK="$(python3 - "$VERSION" "$REV" "$CHANGES" <<'PY'
+import sys, urllib.parse
+version, rev, changes = sys.argv[1:]
+body = f"""Changes:
+{changes or "- "}
+
+Install or upgrade:
+
+    brew install --cask launch-bit/tap/clipbridge && open -a ClipBridge
+    brew update && brew upgrade --cask clipbridge
+
+The app is not notarized by Apple."""
+query = dict(tag=f"v{version}", target=rev, title=f"ClipBridge {version}", body=body)
+print("https://github.com/Launch-Bit/clipbridge/releases/new?" +
+      urllib.parse.urlencode(query, quote_via=urllib.parse.quote))
+PY
+)"
+echo
+echo "Release notes: open this link signed in as NitinDroid, edit, then Publish release:"
+echo "$LINK"
