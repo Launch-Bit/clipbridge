@@ -1,12 +1,6 @@
 <div align="center">
 
-<img src="docs/icon.svg" width="112" height="112" alt="ClipBridge icon">
-
-# ClipBridge
-
-**One clipboard for your Android phone and your Mac, over USB.**
-
-No phone app. No account. No server.
+<img src="docs/banner.svg" width="100%" alt="ClipBridge: copy on one, paste on the other. Android and Mac over a USB cable, with no phone app, account or server">
 
 [![Release](https://img.shields.io/github/v/release/Launch-Bit/clipbridge?style=flat-square&color=2563eb)](https://github.com/Launch-Bit/clipbridge/releases/latest)
 ![macOS 13+](https://img.shields.io/badge/macOS-13%2B-111111?style=flat-square&logo=apple)
@@ -20,6 +14,18 @@ No phone app. No account. No server.
 <sub>Illustration</sub>
 
 </div>
+
+## Why ClipBridge?
+
+| | **ClipBridge** | Typical Wi-Fi sync apps | Typical cloud sync apps |
+| --- | :---: | :---: | :---: |
+| App needed on the phone | **No** | Yes | Yes |
+| Account needed | **No** | Usually no | Usually yes |
+| Where your clipboard travels | **USB cable** | Local network | Internet |
+| Works without any network | **Yes** | No | No |
+| Works without a cable | No | **Yes** | **Yes** |
+
+Choose ClipBridge if your phone sits next to your Mac and you want your clipboard to stay off the network. If you need wireless sync, another app will suit you better.
 
 ## Features
 
