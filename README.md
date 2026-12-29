@@ -63,6 +63,8 @@ When the menu bar icon says **Connected**, you're ready.
 | 🔁 **Two-way sync** | Copy on either device, paste on the other |
 | ⚡ **Automatic** | No share button and no app switching |
 | 🔌 **USB only** | Your text travels over the cable |
+| 📸 **Screenshots to your Mac** | Take one on the phone, press ⌘ V on the Mac (off by default) |
+| 🖼️ **Mac images to your phone** | Copied images are saved in the phone's gallery (off by default) |
 | 📱 **Nothing to install on the phone** | A small helper runs through ADB |
 | 🔒 **Skips marked secrets** | Sensitive and concealed items are left alone |
 | ⏸️ **Pause any time** | From the menu bar |
@@ -119,7 +121,7 @@ sequenceDiagram
 - **Why ADB?** Android only lets the app in focus or the default keyboard read the clipboard. The helper runs as the ADB shell user, which can read it in the background.
 - **Transport.** Each item is one line, `C <base64 text>`, over `adb shell`. The app uses `adb -d`, so it talks only to a USB device. ClipBridge has no networking code of its own. Base64 is an encoding, not encryption.
 - **No loops.** Each side remembers the last text it synced and does not send it back.
-- **Skipped.** Text marked sensitive on Android, concealed, transient or auto-generated items on the Mac, non-text content and text over 100 KB. What was copied before connecting is not sent.
+- **Skipped.** Text marked sensitive on Android, concealed, transient or auto-generated items on the Mac, text over 100 KB and images over 10 MB. What was copied before connecting is not sent.
 - **Reconnecting.** If the phone is unplugged or the helper stops, the Mac app retries every 3 seconds.
 - **Limits.** The helper uses internal Android classes, so a phone maker or a new Android version can break it.
 
