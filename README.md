@@ -131,19 +131,9 @@ Installed without Homebrew? Run the install command again to update, or delete `
 
 A Swift menu bar app copies a small Java helper to the phone and runs it through ADB.
 
-```mermaid
-sequenceDiagram
-    participant M as Mac app
-    participant H as Phone helper
-    M->>H: Copy the helper to the phone and start it
-    H-->>M: Ready
-    H->>M: Text copied on the phone
-    M->>H: Text copied on the Mac
-    opt Image switches on
-        H->>M: New screenshot
-        M->>H: Copied image, saved to the gallery
-    end
-```
+<div align="center">
+<img src="docs/how-it-works.svg" width="800" alt="The Mac app and a small helper on the phone exchange text both ways, screenshots from phone to Mac and copied images from Mac to phone, over a USB cable using ADB">
+</div>
 
 <details>
 <summary>Design details</summary>
