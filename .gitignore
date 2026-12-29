@@ -1,5 +1,3 @@
 build/
-dist/*
-!dist/ClipBridge.zip
-!dist/online-install.sh
+dist/
 .DS_Store

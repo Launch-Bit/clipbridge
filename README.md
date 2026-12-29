@@ -39,7 +39,7 @@ brew install --cask --appdir=~/Applications launch-bit/tap/clipbridge && open -a
 <summary><b>No Homebrew?</b></summary>
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/Launch-Bit/clipbridge/main/dist/online-install.sh | bash
+curl -fsSL https://github.com/Launch-Bit/clipbridge/releases/latest/download/online-install.sh | bash
 ```
 
 </details>
@@ -137,7 +137,7 @@ Pull requests are welcome. Changes reach `main` only through a reviewed pull req
 3. Test copy and paste in both directions on a real phone.
 4. Open a pull request. Say which Mac, phone and Android version you tested.
 
-Leave `dist/` and version numbers unchanged. The maintainer updates them when releasing.
+Leave version numbers unchanged. Merging app changes into `main` publishes a release automatically. Label the pull request `minor` or `major` for a bigger version step, or `skip-notes` to leave it out of the release notes.
 
 ## 📄 License
 

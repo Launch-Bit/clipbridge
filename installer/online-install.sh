@@ -1,8 +1,8 @@
 #!/bin/bash
-# curl -fsSL https://raw.githubusercontent.com/Launch-Bit/clipbridge/main/dist/online-install.sh | bash
+# curl -fsSL https://github.com/Launch-Bit/clipbridge/releases/latest/download/online-install.sh | bash
 set -euo pipefail
 # Folder that holds ClipBridge.zip.
-BASE_URL="${CLIPBRIDGE_URL:-https://raw.githubusercontent.com/Launch-Bit/clipbridge/main/dist}"
+BASE_URL="${CLIPBRIDGE_URL:-https://github.com/Launch-Bit/clipbridge/releases/latest/download}"
 
 main() {
     T="$(mktemp -d)"
