@@ -21,7 +21,7 @@
 | Works without any network | **Yes** | No | No |
 | Works without a cable | No | **Yes** | **Yes** |
 
-Choose ClipBridge if your phone sits next to your Mac and you want your clipboard to stay off the network. If you need wireless sync, another app will suit you better.
+Choose ClipBridge if your phone sits next to your Mac and you want your clipboard to stay off the network.
 
 ## Features
 
