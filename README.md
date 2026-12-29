@@ -74,6 +74,8 @@ When the menu bar icon says **Connected**, you're ready.
 - An Android phone with Android 14 or later
 - A USB data cable
 
+**Using an iPhone?** You don't need ClipBridge. Apple's [Universal Clipboard](https://support.apple.com/102430) is built in.
+
 **Tested with** a Pixel 6a and a Samsung Galaxy S25, both on Android 17. Other phones and Intel Macs are untested.
 
 > [!IMPORTANT]
