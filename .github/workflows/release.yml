@@ -1,0 +1,46 @@
+name: Release
+
+# Publishes a new version when app changes reach main. Can also be run by hand.
+on:
+  push:
+    branches: [main]
+    paths: ["android/**", "mac/**", "installer/**", build.sh, package.sh]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android build tools
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+
+      - name: Check out the Homebrew tap
+        uses: actions/checkout@v7
+        with:
+          repository: Launch-Bit/homebrew-tap
+          ssh-key: ${{ secrets.TAP_DEPLOY_KEY }}
+          path: tap
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAP_DIR: tap
+        run: ci/publish.sh
