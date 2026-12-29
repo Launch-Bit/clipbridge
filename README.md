@@ -16,6 +16,10 @@ Universal clipboard over a USB cable, with no app on the phone, no account and n
 
 [Install](#-install) · [Features](#-features) · [How it works](#-how-it-works) · [Troubleshooting](#-troubleshooting) · [Contributing](#-contributing)
 
+<img src="docs/demo.gif" width="800" alt="Illustration: text copied on an Android phone is pasted on a Mac over USB, then copied on the Mac and pasted on the phone">
+
+<sub>Illustration</sub>
+
 </div>
 
 ---
