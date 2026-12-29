@@ -9,10 +9,6 @@
 
 [Quick start](#quick-start) · [Using ClipBridge](#using-clipbridge) · [Privacy and security](#privacy-and-security) · [Troubleshooting](#troubleshooting) · [How it works](#how-it-works)
 
-<img src="docs/demo.gif" width="800" alt="Illustration: text copied on an Android phone is pasted on a Mac over USB, then copied on the Mac and pasted on the phone">
-
-<sub>Illustration</sub>
-
 </div>
 
 ## Why ClipBridge?
@@ -34,6 +30,14 @@ Choose ClipBridge if your phone sits next to your Mac and you want your clipboar
 - **Mac images on your phone**, saved to its gallery
 - **Nothing to install on the phone**
 - **Menu bar controls** to pause syncing or start at login
+
+## See it in action
+
+<div align="center">
+<img src="docs/demo.gif" width="800" alt="Illustration: text copied on an Android phone is pasted on a Mac over USB, then copied on the Mac and pasted on the phone">
+
+<sub>Illustration</sub>
+</div>
 
 ## Quick start
 
