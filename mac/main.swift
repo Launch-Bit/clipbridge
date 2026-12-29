@@ -148,54 +148,71 @@ func pollMac() {
     }
 }
 
-final class Menu: NSObject {
+final class Menu: NSObject, NSMenuDelegate {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-    private let status = NSMenuItem(title: "Starting", action: nil, keyEquivalent: "")
-    private let pause = NSMenuItem(title: "Pause syncing", action: #selector(togglePause), keyEquivalent: "")
-    private let login = NSMenuItem(title: "Start at login", action: #selector(toggleLogin), keyEquivalent: "")
-
-    private let screenshots = NSMenuItem(title: "Phone screenshots to Mac", action: #selector(toggleImages), keyEquivalent: "")
-    private let images = NSMenuItem(title: "Mac images to phone gallery", action: #selector(toggleImages), keyEquivalent: "")
+    private let header = HeaderView()
+    private var status = "Starting"
+    private var sync, screenshots, images, login: ToggleRow!
 
     override init() {
         super.init()
         item.button?.image = NSImage(systemSymbolName: "doc.on.clipboard", accessibilityDescription: "ClipBridge")
+        sync = ToggleRow(icon: "doc.on.clipboard", title: "Sync clipboard",
+                         help: "Copy and paste text both ways", isOn: true) { [unowned self] in togglePause() }
+        screenshots = ToggleRow(icon: "camera.viewfinder", title: "Screenshots to Mac",
+                                help: "Paste phone screenshots with ⌘V",
+                                isOn: enabled(screenshotsKey)) { [unowned self] in toggle(screenshotsKey, screenshots) }
+        images = ToggleRow(icon: "photo", title: "Images to phone",
+                           help: "Save copied images to its gallery",
+                           isOn: enabled(imagesKey)) { [unowned self] in toggle(imagesKey, images) }
+        login = ToggleRow(icon: "power", title: "Start at login", help: "Open when your Mac starts",
+                          isOn: SMAppService.mainApp.status == .enabled) { [unowned self] in toggleLogin() }
+
         let menu = NSMenu()
-        pause.target = self
-        login.target = self
-        login.state = SMAppService.mainApp.status == .enabled ? .on : .off
-        for (entry, key) in [(screenshots, screenshotsKey), (images, imagesKey)] {
-            entry.target = self
-            entry.representedObject = key
-            entry.state = enabled(key) ? .on : .off
+        menu.delegate = self
+        for view in [header, nil, sync, screenshots, images, nil, login, nil] as [NSView?] {
+            guard let view else { menu.addItem(.separator()); continue }
+            let entry = NSMenuItem()
+            entry.view = view
+            menu.addItem(entry)
         }
-        [status, .separator(), screenshots, images, .separator(), pause, login, .separator()].forEach { menu.addItem($0) }
         menu.addItem(NSMenuItem(title: "Quit ClipBridge", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         item.menu = menu
+        refresh()
     }
 
-    func show(_ text: String) { status.title = text }
+    func show(_ text: String) { status = text; refresh() }
 
-    @objc private func togglePause() {
+    // The login item can also be changed in System Settings.
+    func menuWillOpen(_ menu: NSMenu) { login.isOn = SMAppService.mainApp.status == .enabled }
+
+    private func refresh() {
+        if paused { header.show("Paused", .systemGray) }
+        else if status == "Connected" { header.show(status, .systemGreen) }
+        else if status == "Starting" || status == "Waiting for phone" { header.show(status, .systemOrange) }
+        else { header.show(status, .systemRed) }
+    }
+
+    private func togglePause() {
         paused.toggle()
-        pause.state = paused ? .on : .off
+        sync.isOn = !paused
         item.button?.appearsDisabled = paused
         sendScreenshotSetting()
+        refresh()
     }
 
-    @objc private func toggleImages(_ entry: NSMenuItem) {
-        guard let key = entry.representedObject as? String else { return }
+    private func toggle(_ key: String, _ row: ToggleRow) {
         UserDefaults.standard.set(!enabled(key), forKey: key)
-        entry.state = enabled(key) ? .on : .off
+        row.isOn = enabled(key)
         sendScreenshotSetting()
     }
 
-    @objc private func toggleLogin() {
+    private func toggleLogin() {
         do {
             if SMAppService.mainApp.status == .enabled { try SMAppService.mainApp.unregister() }
             else { try SMAppService.mainApp.register() }
         } catch { show("Could not change login setting") }
-        login.state = SMAppService.mainApp.status == .enabled ? .on : .off
+        login.isOn = SMAppService.mainApp.status == .enabled
     }
 }
 

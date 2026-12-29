@@ -11,7 +11,7 @@ APP=build/ClipBridge.app/Contents
 mkdir -p "$APP/MacOS" "$APP/Resources"
 # Universal binary (Apple silicon and Intel), macOS 13 or later.
 for arch in arm64 x86_64; do
-    swiftc -O -target $arch-apple-macos13.0 mac/main.swift -o build/ClipBridge-$arch
+    swiftc -O -target $arch-apple-macos13.0 mac/main.swift mac/MenuViews.swift -o build/ClipBridge-$arch
 done
 lipo -create build/ClipBridge-arm64 build/ClipBridge-x86_64 -output "$APP/MacOS/ClipBridge"
 cp build/helper.jar "$APP/Resources/"
