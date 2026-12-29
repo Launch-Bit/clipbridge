@@ -24,3 +24,9 @@ The app is ad-hoc signed, so macOS may ask again after a rebuild.
 ## Share with others
 
     ./package.sh    # makes dist/ClipBridge.zip (app + install.sh), no developer tools needed to install
+
+## Release a new version
+
+Commit your changes, then:
+
+    ./release.sh 0.2.0
