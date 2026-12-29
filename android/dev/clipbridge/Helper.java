@@ -30,7 +30,20 @@ public final class Helper {
     private static ClipboardManager clipboard;
     private static String lastSynced;
 
-    public static void main(String[] args) throws Exception {
+    public static void main(String[] args) {
+        try {
+            run(args);
+        } catch (Throwable e) {
+            // An uncaught error only shows as "Killed", so report the real cause to the Mac.
+            Throwable cause = e;
+            while (cause.getCause() != null) cause = cause.getCause();
+            System.err.println("helper error: " + cause.getClass().getSimpleName()
+                    + " " + cause.getStackTrace()[0]);
+            System.exit(1);
+        }
+    }
+
+    private static void run(String[] args) throws Exception {
         Looper.prepareMainLooper();
         clipboard = clipboardAsShell();
 
@@ -103,6 +116,8 @@ public final class Helper {
         Field current = at.getDeclaredField("sCurrentActivityThread");
         current.setAccessible(true);
         current.set(null, thread);
+        addConfigurationController(at, thread);
+
         Method getSystemContext = at.getDeclaredMethod("getSystemContext");
         Context system = (Context) getSystemContext.invoke(thread);
 
@@ -112,6 +127,23 @@ public final class Helper {
         context.setAccessible(true);
         context.set(manager, new ShellContext(system));
         return manager;
+    }
+
+    /**
+     * Some phones (seen on Samsung) read the configuration while building the system context,
+     * and a bare ActivityThread has none. Optional: phones without these classes go on without it.
+     */
+    private static void addConfigurationController(Class<?> at, Object thread) {
+        try {
+            Constructor<?> config = Class.forName("android.app.ConfigurationController")
+                    .getDeclaredConstructor(Class.forName("android.app.ActivityThreadInternal"));
+            config.setAccessible(true);
+            Field field = at.getDeclaredField("mConfigurationController");
+            field.setAccessible(true);
+            field.set(thread, config.newInstance(thread));
+        } catch (ReflectiveOperationException e) {
+            System.err.println("skipped configuration workaround: " + e.getClass().getSimpleName());
+        }
     }
 
     /** The clipboard service checks that the package name belongs to the caller's uid. */

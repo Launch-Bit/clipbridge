@@ -9,6 +9,7 @@ let adb = [ProcessInfo.processInfo.environment["ADB"],
            "/opt/homebrew/bin/adb", "/usr/local/bin/adb"]
     .compactMap { $0 }.first { FileManager.default.isExecutableFile(atPath: $0) } ?? "adb"
 var paused = false
+var failure: String?   // why the phone helper last stopped, shown in the menu
 let remoteJar = "/data/local/tmp/clipbridge.jar"
 let maxBytes = 100_000
 let skipTypes = ["org.nspasteboard.ConcealedType", "org.nspasteboard.TransientType",
@@ -31,7 +32,7 @@ func adbProcess(_ args: [String]) -> Process {
 
 func retryLater() {
     toPhone = nil
-    menu.show("Waiting for phone")
+    menu.show(failure ?? "Waiting for phone")
     DispatchQueue.main.asyncAfter(deadline: .now() + 3, execute: connect)
 }
 
@@ -52,8 +53,13 @@ func connect() {
     errors.fileHandleForReading.readabilityHandler = { handle in
         let data = handle.availableData
         if data.isEmpty { handle.readabilityHandler = nil; return }
-        if String(decoding: data, as: UTF8.self).contains("helper ready") {
-            DispatchQueue.main.async { menu.show("Connected") }
+        let message = String(decoding: data, as: UTF8.self)
+        DispatchQueue.main.async {
+            if message.contains("helper ready") { failure = nil; menu.show("Connected") }
+            if let line = message.split(separator: "\n").first(where: { $0.hasPrefix("helper error") }) {
+                failure = String(line.prefix(120))
+                menu.show(failure!)
+            }
         }
     }
 
