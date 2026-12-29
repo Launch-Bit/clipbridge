@@ -14,7 +14,7 @@ Universal clipboard over a USB cable, with no app on the phone, no account and n
 [![Homebrew](https://img.shields.io/badge/Homebrew-tap-fbb040?style=flat-square&logo=homebrew&logoColor=white)](https://github.com/Launch-Bit/homebrew-tap)
 [![License: MIT](https://img.shields.io/badge/License-MIT-34d399?style=flat-square)](LICENSE)
 
-[Install](#-install) · [Features](#-features) · [How it works](#-how-it-works) · [Troubleshooting](#-troubleshooting) · [Contributing](#-contributing)
+[Install](#-install) · [Features](#-features) · [Using it](#-using-clipbridge) · [How it works](#-how-it-works) · [Troubleshooting](#-troubleshooting) · [Contributing](#-contributing)
 
 <img src="docs/demo.gif" width="800" alt="Illustration: text copied on an Android phone is pasted on a Mac over USB, then copied on the Mac and pasted on the phone">
 
@@ -70,6 +70,23 @@ When the menu bar icon says **Connected**, you're ready.
 | ⏸️ **Pause any time** | From the menu bar |
 | 🖥️ **Starts with your Mac** | Optional **Start at login** |
 
+## 🎛 Using ClipBridge
+
+Click the icon in the menu bar.
+
+<img src="docs/menu.png" width="300" alt="ClipBridge menu showing the connection status and four switches">
+
+| Switch | What it does | Default |
+| --- | --- | --- |
+| **Sync clipboard** | Copies text both ways. Turning it off pauses everything | On |
+| **Screenshots to Mac** | Puts each new phone screenshot on the Mac clipboard | Off |
+| **Images to phone** | Saves images you copy on the Mac to the phone's gallery | Off |
+| **Start at login** | Opens ClipBridge when your Mac starts | Off |
+
+**Phone screenshot to Mac:** take the screenshot, wait a moment, then press **⌘ V**. It replaces whatever was on the Mac clipboard.
+
+**Mac screenshot to phone:** press **⌘ ⌃ ⇧ 4** and select an area. Find it in your phone's gallery, in the **ClipBridge** folder.
+
 ## 📋 Requirements
 
 - A Mac with macOS 13 or later
@@ -78,10 +95,10 @@ When the menu bar icon says **Connected**, you're ready.
 
 **Using an iPhone?** You don't need ClipBridge. Apple's [Universal Clipboard](https://support.apple.com/102430) is built in.
 
-**Tested with** a Pixel 6a and a Samsung Galaxy S25, both on Android 17. Other phones and Intel Macs are untested.
+**Tested with** a Pixel 6a and a Samsung Galaxy S25, both on Android 17. Screenshot and image sync are tested on the Pixel 6a only. Other phones and Intel Macs are untested.
 
 > [!IMPORTANT]
-> - **Everything you copy is synced**, including passwords that an app does not mark as sensitive.
+> - **Everything you copy is synced**, including passwords that an app does not mark as sensitive. With **Screenshots to Mac** on, every screenshot is sent too.
 > - **USB debugging gives your Mac broad control of your phone.** Only allow computers you trust.
 > - **The app is not notarized by Apple.** The installers remove the macOS download flag so it can open. Company-managed devices may block it.
 
@@ -113,13 +130,18 @@ sequenceDiagram
     Note over M: Checks the Mac clipboard every 0.5 s
     M->>H: C base64-text
     Note over H: Writes it to the phone clipboard
+    opt Image switches turned on
+        H->>M: I base64-image (new screenshot)
+        M->>H: I base64-image (copied image)
+        Note over H: Saves it to the gallery
+    end
 ```
 
 <details>
 <summary><b>Design details</b></summary>
 
 - **Why ADB?** Android only lets the app in focus or the default keyboard read the clipboard. The helper runs as the ADB shell user, which can read it in the background.
-- **Transport.** Each item is one line, `C <base64 text>`, over `adb shell`. The app uses `adb -d`, so it talks only to a USB device. ClipBridge has no networking code of its own. Base64 is an encoding, not encryption.
+- **Transport.** Each item is one line over `adb shell`: `C <base64 text>` or `I <base64 image>`. The Mac sends `S 1` or `S 0` to start or stop watching for screenshots. The app uses `adb -d`, so it talks only to a USB device. ClipBridge has no networking code of its own. Base64 is an encoding, not encryption.
 - **No loops.** Each side remembers the last text it synced and does not send it back.
 - **Skipped.** Text marked sensitive on Android, concealed, transient or auto-generated items on the Mac, text over 100 KB and images over 10 MB. What was copied before connecting is not sent.
 - **Reconnecting.** If the phone is unplugged or the helper stops, the Mac app retries every 3 seconds.
@@ -133,6 +155,7 @@ sequenceDiagram
 | --- | --- |
 | **Waiting for phone** | Cable, USB debugging, and that you tapped **Allow**. Connect only one phone |
 | **Connected**, but nothing syncs | Unlock the phone. Android blocks the clipboard while locked |
+| Screenshots don't arrive | Turn on **Screenshots to Mac**. It looks in `Pictures/Screenshots` and `DCIM/Screenshots`, and sends only new ones |
 | **helper error** | [Open an issue](https://github.com/Launch-Bit/clipbridge/issues) with that line, your phone model and Android version |
 | **adb not found** | Run `brew install android-platform-tools` |
 
