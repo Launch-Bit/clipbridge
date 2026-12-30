@@ -1,7 +1,7 @@
 import AppKit
 import ServiceManagement
 
-// Syncs the Mac clipboard with a USB-connected Android phone. Never logs clipboard text.
+// Syncs the Mac clipboard with an Android phone over USB, or over Wi-Fi if switched on. Never logs clipboard text.
 // Apps started from Finder have no shell PATH, so look in the usual places.
 let jar = Bundle.main.path(forResource: "helper", ofType: "jar") ?? "build/helper.jar"
 let adb = [ProcessInfo.processInfo.environment["ADB"],
@@ -23,6 +23,7 @@ let pasteboard = NSPasteboard.general
 var lastChange = pasteboard.changeCount   // do not send what was copied before we started
 var lastSynced: String?
 var toPhone: FileHandle?
+var helperProcess: Process?
 
 signal(SIGPIPE, SIG_IGN)
 
@@ -43,29 +44,42 @@ func png(_ data: Data) -> Data? {
     NSBitmapImageRep(data: data)?.representation(using: .png, properties: [:])
 }
 
-// -d: USB devices only, never a network device.
 func adbProcess(_ args: [String]) -> Process {
     let p = Process()
     p.executableURL = URL(fileURLWithPath: adb)
-    p.arguments = ["-d"] + args
+    p.arguments = args
     return p
 }
 
 func retryLater() {
     toPhone = nil
+    helperProcess = nil
     menu.show(failure ?? "Waiting for phone")
     DispatchQueue.main.asyncAfter(deadline: .now() + 3, execute: connect)
 }
 
+// Finding the phone and copying the helper happen in the background, so the menu never freezes.
 func connect() {
-    let push = adbProcess(["push", jar, remoteJar])
-    push.standardOutput = FileHandle.nullDevice
-    push.standardError = FileHandle.nullDevice
-    do { try push.run() } catch { menu.show("adb not found"); return }
-    push.waitUntilExit()
-    guard push.terminationStatus == 0 else { return retryLater() }
+    guard FileManager.default.isExecutableFile(atPath: adb) else { menu.show("adb not found"); return }
+    DispatchQueue.global().async {
+        var found: [String]?
+        if let phone = phoneSelector() {
+            let push = adbProcess(phone + ["push", jar, remoteJar])
+            push.standardOutput = FileHandle.nullDevice
+            push.standardError = FileHandle.nullDevice
+            if (try? push.run()) != nil {
+                push.waitUntilExit()
+                if push.terminationStatus == 0 { found = phone }
+            }
+        }
+        DispatchQueue.main.async {
+            if let found { startHelper(found) } else { retryLater() }
+        }
+    }
+}
 
-    let helper = adbProcess(["shell", "-T",
+func startHelper(_ phone: [String]) {
+    let helper = adbProcess(phone + ["shell", "-T",
         "CLASSPATH=\(remoteJar) app_process / dev.clipbridge.Helper"])
     let input = Pipe(), output = Pipe(), errors = Pipe()
     helper.standardInput = input
@@ -78,7 +92,7 @@ func connect() {
         DispatchQueue.main.async {
             if message.contains("helper ready") {
                 failure = nil
-                menu.show("Connected")
+                menu.show(isWireless(phone.last ?? "") ? "Connected over Wi-Fi" : "Connected")
                 sendScreenshotSetting()
             }
             if let line = message.split(separator: "\n").first(where: { $0.hasPrefix("helper error") }) {
@@ -109,6 +123,7 @@ func connect() {
     }
     do { try helper.run() } catch { return retryLater() }
     toPhone = input.fileHandleForWriting
+    helperProcess = helper
 }
 
 func fromPhone(_ line: String) {
@@ -152,7 +167,8 @@ final class Menu: NSObject, NSMenuDelegate {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let header = HeaderView()
     private var status = "Starting"
-    private var sync, screenshots, images, login: ToggleRow!
+    private var sync, screenshots, images, wireless, login: ToggleRow!
+    private let pair = NSMenuItem(title: "Pair phone over Wi-Fi…", action: #selector(showPairing), keyEquivalent: "")
 
     override init() {
         super.init()
@@ -165,17 +181,22 @@ final class Menu: NSObject, NSMenuDelegate {
         images = ToggleRow(icon: "photo", title: "Images to phone",
                            help: "Save copied images to its gallery",
                            isOn: enabled(imagesKey)) { [unowned self] in toggle(imagesKey, images) }
+        wireless = ToggleRow(icon: "wifi", title: "Wireless mode", help: "Same Wi-Fi, no cable needed",
+                             isOn: enabled(wirelessKey)) { [unowned self] in toggleWireless() }
         login = ToggleRow(icon: "power", title: "Start at login", help: "Open when your Mac starts",
                           isOn: SMAppService.mainApp.status == .enabled) { [unowned self] in toggleLogin() }
 
         let menu = NSMenu()
         menu.delegate = self
-        for view in [header, nil, sync, screenshots, images, nil, login, nil] as [NSView?] {
+        for view in [header, nil, sync, screenshots, images, nil, wireless, login, nil] as [NSView?] {
             guard let view else { menu.addItem(.separator()); continue }
             let entry = NSMenuItem()
             entry.view = view
             menu.addItem(entry)
         }
+        pair.target = self
+        pair.isHidden = !enabled(wirelessKey)
+        menu.addItem(pair)
         menu.addItem(NSMenuItem(title: "Quit ClipBridge", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         item.menu = menu
         refresh()
@@ -188,7 +209,7 @@ final class Menu: NSObject, NSMenuDelegate {
 
     private func refresh() {
         if paused { header.show("Paused", .systemGray) }
-        else if status == "Connected" { header.show(status, .systemGreen) }
+        else if status.hasPrefix("Connected") { header.show(status, .systemGreen) }
         else if status == "Starting" || status == "Waiting for phone" { header.show(status, .systemOrange) }
         else { header.show(status, .systemRed) }
     }
@@ -206,6 +227,16 @@ final class Menu: NSObject, NSMenuDelegate {
         row.isOn = enabled(key)
         sendScreenshotSetting()
     }
+
+    private func toggleWireless() {
+        UserDefaults.standard.set(!enabled(wirelessKey), forKey: wirelessKey)
+        wireless.isOn = enabled(wirelessKey)
+        pair.isHidden = !wireless.isOn
+        // Reconnect, so that switching off drops a Wi-Fi connection at once.
+        helperProcess?.terminate()
+    }
+
+    @objc private func showPairing() { pairPhone() }
 
     private func toggleLogin() {
         do {
