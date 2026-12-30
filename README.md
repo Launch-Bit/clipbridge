@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/banner.svg" width="100%" alt="ClipBridge: copy on one, paste on the other. Android and Mac over a USB cable, with no phone app, account or server">
+<img src="docs/banner.svg" width="100%" alt="ClipBridge: copy on one, paste on the other. Android and Mac over a USB cable or your Wi-Fi, with no phone app, account or server">
 
 [![Release](https://img.shields.io/github/v/release/Launch-Bit/clipbridge?style=flat-square&color=2563eb)](https://github.com/Launch-Bit/clipbridge/releases/latest)
 ![macOS 13+](https://img.shields.io/badge/macOS-13%2B-111111?style=flat-square&logo=apple)
@@ -17,31 +17,32 @@
 | --- | :---: | :---: | :---: |
 | App needed on the phone | **No** | Yes | Yes |
 | Account needed | **No** | Usually no | Usually yes |
-| Where your clipboard travels | **USB cable** | Local network | Internet |
-| Works without any network | **Yes** | No | No |
-| Works without a cable | No | **Yes** | **Yes** |
+| Where your clipboard travels | **USB cable**, or your Wi-Fi if you choose | Local network | Internet |
+| Works without any network | **Yes**, with a cable | No | No |
+| Works without a cable | **Yes**, in Wireless mode | **Yes** | **Yes** |
 
-Choose ClipBridge if your phone sits next to your Mac and you want your clipboard to stay off the network.
+Choose ClipBridge if you want nothing installed on your phone and no account. Keep the cable plugged in to keep your clipboard off the network.
 
 ## Features
 
 - **Copy and paste both ways**, automatically, with no share button
 - **Phone screenshots on your Mac**, ready to paste with ⌘V
 - **Mac images on your phone**, saved to its gallery
+- **Wireless mode**, optional, to sync without a cable
 - **Nothing to install on the phone**
 - **Menu bar controls** to pause syncing or start at login
 
 ## See it in action
 
 <div align="center">
-<img src="docs/demo.gif" width="800" alt="Illustration: text copied on an Android phone is pasted on a Mac over USB, then copied on the Mac and pasted on the phone">
+<img src="docs/demo.gif" width="800" alt="Illustration: text copied on an Android phone is pasted on a Mac, then copied on the Mac and pasted on the phone">
 
 <sub>Illustration</sub>
 </div>
 
 ## Quick start
 
-**You need** a Mac with macOS 13 or later, a phone with Android 14 or later and a USB data cable.
+**You need** a Mac with macOS 13 or later, a phone with Android 14 or later, and either a USB data cable or a shared Wi-Fi network.
 
 ### 1. Install on your Mac
 
@@ -79,19 +80,34 @@ curl -fsSL https://github.com/Launch-Bit/clipbridge/releases/latest/download/onl
 
 When the menu shows **Connected**, copy on one device and paste on the other.
 
+<details>
+<summary>Use it without a cable (Wireless mode)</summary>
+
+The phone and Mac must be on the same Wi-Fi. No cable is needed, even for the first setup.
+
+1. On the phone, unlock **Developer options** (step 1 above), then turn on **Wireless debugging** inside it.
+2. In the ClipBridge menu, turn on **Wireless mode** and click **Pair phone over Wi-Fi…**.
+3. On the phone, tap **Pair device with pairing code**.
+4. Type the address and code into the Mac dialog and click **Pair**.
+
+You pair once. When the menu shows **Connected over Wi-Fi**, copy and paste as usual. A plugged-in cable is used first.
+
+</details>
+
 > **Using an iPhone?** You don't need ClipBridge. Apple's [Universal Clipboard](https://support.apple.com/102430) is built in.
 
 ## Using ClipBridge
 
 Click the ClipBridge icon in the menu bar.
 
-<img src="docs/menu.png" width="300" alt="ClipBridge menu showing the connection status and four switches">
+<img src="docs/menu.png" width="300" alt="ClipBridge menu showing the connection status and its switches">
 
 | Switch | What it does | Default |
 | --- | --- | :---: |
 | **Sync clipboard** | Copies text both ways. Turning it off pauses everything | On |
 | **Screenshots to Mac** | Puts each new phone screenshot on the Mac clipboard | Off |
 | **Images to phone** | Saves images you copy on the Mac to the phone's gallery | Off |
+| **Wireless mode** | Syncs over the same Wi-Fi, without a cable | Off |
 | **Start at login** | Opens ClipBridge when your Mac starts | Off |
 
 **Phone screenshot to Mac:** take the screenshot, wait a moment, then press **⌘V**. It replaces what was on your Mac clipboard.
@@ -100,13 +116,13 @@ Click the ClipBridge icon in the menu bar.
 
 ## Privacy and security
 
-- **Your data stays on the cable.** ClipBridge has no networking code and talks only to a USB device.
+- **Your data stays on the cable** unless you turn on Wireless mode. It then travels over your local network, encrypted by Android's Wireless debugging. ClipBridge uses no internet server.
 - **Marked secrets are skipped.** Text that apps flag as sensitive or concealed is not synced.
 
 > [!IMPORTANT]
 > - **Unmarked secrets are synced**, including passwords that an app does not flag. Turn off **Sync clipboard** when handling them.
 > - **With Screenshots to Mac on, every new screenshot is sent.**
-> - **USB debugging gives your Mac broad control of your phone.** Only allow computers you trust.
+> - **USB and Wireless debugging give your Mac broad control of your phone.** Only allow computers you trust. Use Wireless mode on networks you trust, and turn Wireless debugging off when you don't need it.
 > - **The app is not notarized by Apple.** The installers remove the macOS download flag so it can open. Company-managed devices may block it.
 
 ## Update and uninstall
@@ -130,19 +146,20 @@ Installed without Homebrew? Run the install command again to update, or delete `
 | Problem | What to do |
 | --- | --- |
 | **Waiting for phone** | Check the cable and USB debugging, and tap **Allow**. Connect only one phone |
+| Wireless mode doesn't connect | Check that both are on the same Wi-Fi and **Wireless debugging** is still on. Android may turn it off after a restart or network change. Some office and guest networks block it |
 | **Connected**, but nothing syncs | Unlock the phone. Android blocks the clipboard while locked |
 | Screenshots don't arrive | Turn on **Screenshots to Mac**. Only new files in `Pictures/Screenshots` or `DCIM/Screenshots` are sent |
 | **adb not found** | Run `brew install android-platform-tools` |
 | **helper error** | [Open an issue](https://github.com/Launch-Bit/clipbridge/issues) with that line, your phone model and Android version |
 
-**Tested with** a Pixel 6a and a Samsung Galaxy S25, both on Android 17. Screenshot and image sync are tested on the Pixel 6a only. Other phones and Intel Macs are untested.
+**Tested with** a Pixel 6a and a Samsung Galaxy S25, both on Android 17. Screenshot and image sync are tested on the Pixel 6a only. Wireless mode is tested with text on the Pixel 6a only. Other phones and Intel Macs are untested.
 
 ## How it works
 
 A Swift menu bar app copies a small Java helper to the phone and runs it through ADB.
 
 <div align="center">
-<img src="docs/how-it-works.svg" width="800" alt="The Mac app and a small helper on the phone exchange text both ways, screenshots from phone to Mac and copied images from Mac to phone, over a USB cable using ADB">
+<img src="docs/how-it-works.svg" width="800" alt="The Mac app and a small helper on the phone exchange text both ways, screenshots from phone to Mac and copied images from Mac to phone, over a USB cable or Wi-Fi using ADB">
 </div>
 
 <details>
